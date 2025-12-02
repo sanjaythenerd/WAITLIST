@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>HabiPay– Join Waitlist</title>
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;background:#f5f7fb;padding:20px}
+    .card{max-width:520px;margin:30px auto;padding:24px;background:#fff;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.06)}
+    input,select,button{width:100%;padding:12px;margin:8px 0;border-radius:6px;border:1px solid #ddd;font-size:15px}
+    button{background:#0077ff;color:#fff;border:none;cursor:pointer}
+    .msg{padding:12px;margin-top:12px;border-radius:6px}
+    .msg.success{background:#e6ffed;color:#0b6f2b}
+    .msg.error{background:#ffe6e6;color:#8b1a1a}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Join the HabiPay Waitlist</h2>
+    <p>Get early access to rent financing in Lagos</p>
+
+    <label>Full Name</label>
+    <input id="name" type="text" placeholder="Your full name" />
+
+    <label>Email</label>
+    <input id="email" type="email" placeholder="you@example.com" />
+
+    <label>Phone</label>
+    <input id="phone" type="tel" placeholder="0801234XXXX" />
+
+    <label>I am a...</label>
+    <select id="user_type">
+      <option value="">Select...</option>
+      <option value="tenant">Tenant seeking financing</option>
+      <option value="landlord">Landlord / Property Owner</option>
+      <option value="agent">Real Estate Agent</option>
+    </select>
+
+    <button id="submitBtn">Join Waitlist</button>
+
+    <div id="message" class="msg" style="display:none;"></div>
+  </div>
+
+<script>
+const baseUrl = (location.hostname === 'localhost') ? 'http://localhost:8000' : '';
+
+document.getElementById('submitBtn').addEventListener('click', async () => {
+  const name = document.getElementById('name').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const user_type = document.getElementById('user_type').value;
+
+  const msgEl = document.getElementById('message');
+  msgEl.style.display = 'none';
+
+  if (!name || !email || !phone || !user_type) {
+    msgEl.className = 'msg error';
+    msgEl.innerText = 'Please complete all fields.';
+    msgEl.style.display = 'block';
+    return;
+  }
+
+  const payload = { name, email, phone, user_type };
+
+  try {
+    const res = await fetch(baseUrl + '/api/waitlist', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+    if (res.ok) {
+      msgEl.className = 'msg success';
+      msgEl.innerText = 'Thanks! You are on the waitlist.';
+      // clear fields
+      document.getElementById('name').value = '';
+      document.getElementById('email').value = '';
+      document.getElementById('phone').value = '';
+      document.getElementById('user_type').value = '';
+    } else {
+      msgEl.className = 'msg error';
+      msgEl.innerText = data.detail || 'Submission failed.';
+    }
+  } catch (err) {
+    msgEl.className = 'msg error';
+    msgEl.innerText = 'Network error. Try again later.';
+    msgEl.style.display = 'block';
+  }
+});
+</script>
+</body>
+</html>
